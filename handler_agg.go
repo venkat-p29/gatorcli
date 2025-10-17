@@ -2,9 +2,14 @@ package main
 
 import (
 	"context"
+	"strings"
+	"database/sql"
 	"fmt"
 	"log"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/venkat-p29/gatorcli/internal/database"
 )
 
 func handlerAggregator(st *state, cmd command) error {
@@ -48,9 +53,35 @@ func scrapeFeeds(st *state) {
 	}
 
 	for _, item := range rss.Channel.Item {
-		fmt.Println("--- Found post ---")
-		fmt.Printf("* Title: %s\n", item.Title)
-		fmt.Printf("* URL:   %s\n", item.Link)
-	}
+		layout := "Mon, 02 Jan 2006 15:04:05 -0700"
+		publishedAt := sql.NullTime{}
+
+		if t, err := time.Parse(layout, item.PubDate); err == nil {
+			publishedAt = sql.NullTime{
+				Time:  t,
+				Valid: true,
+			}
+		}
+
+		_, err := st.db.CreatePost(context.Background(), database.CreatePostParams {
+			ID:        uuid.New(),
+			CreatedAt: time.Now(),
+			UpdatedAt: time.Now(),
+			FeedID:    ff.ID,
+			Title:     item.Title,
+			Description: sql.NullString{
+				String: item.Description,
+				Valid:  true,
+			},
+			Url:         item.Link,
+			PublishedAt: publishedAt,
+		})
+		if err != nil {
+			if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
+				continue
+			}
+			log.Printf("Couldn't create post: %v", err)
+			continue
+		}}
 	log.Printf("Feed %s collected, %v posts found", feed.Name, len(rss.Channel.Item))
 }
