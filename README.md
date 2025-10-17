@@ -34,29 +34,29 @@ go install github.com/venkat-p29/gatorcli@latest
 
 ```json
 {
-  "db_url": <your-postgres-db-connection-url>,
-  "current_user_name": <logged-in-user>
+  "db_url": "postgres://username:@localhost:5432/database?sslmode=disable "
 }
 ``` 
+Replace the values with your database connection string
+
 ### Run
 
 To run the program:
 ```shell
-go build
-./gatorcli <command> <options>
+gatorcli <command> <options>
 ```
 
 Here’s a sample of commonly used commands and options:
 
 ```text
-register <username>      # Register user in the database
-login <username>         # Login as specific user 
-users                    # List all users
-addfeed <feed_url>       # Add a new RSS feed
-feeds                    # List all feeds
-follow <feed_url>        # Follow a feed (for aggregation)
-unfollow <feed_url>      # Unfollow a feed
-follwing                 # List all feeds followed by current user
-browse <number>          # List `number` of recent posts of followed feeds. `number` is optional (default = 2)
-agg <interval>           # Run periodic aggregation (fetch posts from feeds) with the given interval.
+gatorcli register <username>      # Register user in the database
+gatorcli login <username>         # Login as specific user 
+gatorcli users                    # List all users
+gatorcli addfeed <feed_url>       # Add a new RSS feed
+gatorcli feeds                    # List all feeds
+gatorcli follow <feed_url>        # Follow a feed (for aggregation)
+gatorcli unfollow <feed_url>      # Unfollow a feed
+gatorcli follwing                 # List all feeds followed by current user
+gatorcli browse <number>          # List `number` of recent posts of followed feeds. `number` is optional (default = 2)
+gatorcli agg <interval>           # Run periodic aggregation (fetch posts from feeds) with the given interval (e.g 10s, 1m10s, etc.)
 ```
